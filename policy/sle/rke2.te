@@ -2,7 +2,9 @@ policy_module(rke2, 1.0.0)
 
 gen_require(`
     type container_runtime_t, unconfined_service_t, iscsid_t;
+    type spc_t, container_var_lib_t;
     class capability dac_override;
+    class system module_load;
 ')
 rke2_filetrans_named_content(container_runtime_t)
 rke2_filetrans_named_content(unconfined_service_t)
@@ -43,3 +45,10 @@ type rke2_service_db_file_t;
 container_file(rke2_service_db_file_t);
 # etcd mmaps its bbolt database (db/etcd/member/snap/db)
 allow rke2_service_db_t rke2_service_db_file_t:file { map };
+
+###################
+# KMM module load #
+###################
+# Let privileged containers load kernel modules from container_var_lib_t files, e.g. KMM
+# loading from an emptyDir under /var/lib/kubelet.
+allow spc_t container_var_lib_t:system module_load;
